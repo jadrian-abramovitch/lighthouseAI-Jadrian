@@ -10,6 +10,9 @@ import {
   HTTP_STATUS_UNAUTHORIZED,
 } from "../shared/httpStatus.js";
 
+const GEMINI_API_BASE_URL =
+  "https://generativelanguage.googleapis.com/v1beta/models";
+
 interface GeminiResponse {
   error?: {
     status?: string;
@@ -69,7 +72,7 @@ export function createGeminiProvider(
   { apiKey, model, maxOutputTokens }: ServerConfig["gemini"],
   request = fetch,
 ): CaptionProvider {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const endpoint = `${GEMINI_API_BASE_URL}/${model}:generateContent`;
   return {
     id: "gemini",
     async describe(image, prompt, signal) {
