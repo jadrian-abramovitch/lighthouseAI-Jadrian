@@ -52,9 +52,9 @@ AI coding tools were used to draft the plan, implement features, and help review
 
 ## With more time
 
-- **Tailwind CSS.** Add a utility-based styling system if the UI grows or needs faster, more consistent iteration across screens.
-- **S3 image storage.** Store original images in S3-compatible object storage and keep their object keys and metadata in the database. This would avoid growing database files and support a deployed service.
-- **Authentication and authorization.** Add accounts and access checks before making the journal available to multiple users.
-- **Abuse prevention.** Add rate limits and upload quotas around caption requests, plus request monitoring, so a publicly reachable app cannot use the Gemini credentials without bounds.
-- **Batch captioning.** Caption multiple photos from one upload batch concurrently, with a limit that respects provider rate limits and keeps progress and retries visible per photo.
-- **Gallery thumbnails.** Generate thumbnails for collection cards while keeping original images for full-screen viewing, then repeat the 100-photo load check.
+- **Move persistence to managed services.** Store image bytes in object storage and keep metadata in managed PostgreSQL. This removes local disk and database files as deployment constraints.
+- **Make captioning asynchronous.** Have the API create a durable job record, enqueue its ID in SQS, and return `202 Accepted`. A Lambda worker would fetch the image, call Gemini, and save the caption and job result. The client would poll a job-status endpoint while showing progress. This keeps slow provider calls out of the upload request and lets worker capacity scale independently.
+- **Bound and recover background work.** Make job handling idempotent, set bounded SQS retries and a dead-letter queue, and limit worker concurrency to stay within Gemini quotas.
+- **Prepare for multiple users and operations.** Add authentication, per-user authorization, upload and caption quotas, and metrics for queue age, failures, latency, and provider cost. Use load tests to guide further service boundaries.
+
+For this single-user local take-home, SQLite and a synchronous request keep setup and behavior easy to inspect.
