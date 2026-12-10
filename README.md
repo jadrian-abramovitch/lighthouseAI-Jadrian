@@ -6,10 +6,14 @@ Fieldnote is a local photo journal built with TypeScript, React, Vite, Express, 
 
 Copy `.env.example` to `.env` in the repository root. I will email the reviewer a Gemini API key. Set `CAPTION_PROVIDER=gemini` and add the key as `GEMINI_API_KEY` in `.env` to enable AI captions. The Gemini free tier may use submitted images to improve Google products.
 
-Run with Docker Compose:
+Run with Docker Compose. If your user cannot access the Docker socket, prefix the command with `sudo`:
 
 ```sh
 docker compose up --build
+```
+
+```sh
+sudo docker compose up --build
 ```
 
 Or use Node.js 22.16 or newer on the 22.x line, or Node.js 24 or newer:
