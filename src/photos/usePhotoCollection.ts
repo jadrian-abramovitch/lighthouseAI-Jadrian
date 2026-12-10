@@ -71,7 +71,7 @@ export function usePhotoCollection() {
   return {
     cards, photos, retryable, uploadLimits, submit, retry, dismiss,
     provider: query.data?.provider ?? "",
-    providerConfigured: query.data?.providerConfigured ?? false,
+    providerConfigured: query.data?.providerConfigured,
     loadError: query.isError && !query.data && !query.isFetching,
     reload: query.refetch,
   };
