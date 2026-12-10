@@ -25,12 +25,16 @@ interface ServerOptions {
 }
 
 export async function serve({
-  provider = selectProvider(),
+  provider = selectProvider({ ...serverDefaults, captionProvider: "demo", captionProviderConfigured: true }),
   store = openPhotoStore(":memory:"),
   captionTimeoutMs = serverDefaults.captionTimeoutMs,
   serveFrontend = false,
 }: ServerOptions = {}) {
-  const app = createApp(store, provider, { ...serverDefaults, captionTimeoutMs });
+  const app = createApp(store, provider, {
+    ...serverDefaults,
+    captionTimeoutMs,
+    captionProviderConfigured: provider.id !== "gemini" || Boolean(serverDefaults.gemini.apiKey),
+  });
   if (serveFrontend) app.use(express.static("dist/client"));
 
   const server = app.listen(0, "127.0.0.1");

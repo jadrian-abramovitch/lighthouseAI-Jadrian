@@ -39,7 +39,7 @@ export function App() {
           <h1 id="journal-heading">Photo <em>journal</em></h1>
           <p>Keep a photo collection with short, AI-generated captions that describe what’s in each image. Fieldnote saves every original alongside its caption on your device so you can revisit them later.</p>
         </div>
-        <UploadPanel provider={collection.provider} maxUploadMb={collection.uploadLimits?.maxUploadMb} onSubmit={submit} />
+        <UploadPanel provider={collection.provider} providerConfigured={collection.providerConfigured} maxUploadMb={collection.uploadLimits?.maxUploadMb} onSubmit={submit} />
       </section>
       <PhotoCollection collection={collection} headingRef={collectionHeading} onView={setViewedId} onDelete={setDeleteTarget} />
     </main>

@@ -4,7 +4,8 @@ export const serverDefaults = {
   bindHost: "127.0.0.1",
   port: 5173,
   photoDbPath: "data/photos.sqlite",
-  captionProvider: "demo" as "demo" | "gemini",
+  captionProvider: "gemini" as "demo" | "gemini",
+  captionProviderConfigured: false,
   captionTimeoutMs: 30_000,
   captionRetryMaxWaitMs: 2_000,
   maxUploadMb: DEFAULT_MAX_UPLOAD_MB,
@@ -40,9 +41,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     model: text("GEMINI_MODEL", serverDefaults.gemini.model),
     maxOutputTokens: integer("GEMINI_MAX_OUTPUT_TOKENS", serverDefaults.gemini.maxOutputTokens, 1, 65_536),
   };
-  if (captionProvider === "gemini" && !gemini.apiKey) {
-    throw new Error("Set GEMINI_API_KEY in .env to use the Gemini caption provider.");
-  }
+  const captionProviderConfigured = captionProvider === "demo" || Boolean(gemini.apiKey);
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(gemini.model)) {
     throw new Error("GEMINI_MODEL must be a Gemini model ID such as gemini-3.5-flash-lite.");
   }
@@ -52,6 +51,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     port: integer("PORT", serverDefaults.port, 1, 65_535),
     photoDbPath: text("PHOTO_DB_PATH", serverDefaults.photoDbPath),
     captionProvider,
+    captionProviderConfigured,
     captionTimeoutMs: integer("CAPTION_TIMEOUT_MS", serverDefaults.captionTimeoutMs, 1, 300_000),
     captionRetryMaxWaitMs: integer("CAPTION_RETRY_MAX_WAIT_MS", serverDefaults.captionRetryMaxWaitMs, 0, 60_000),
     maxUploadMb: integer("MAX_UPLOAD_MB", serverDefaults.maxUploadMb, 1, 12),
@@ -59,4 +59,5 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   };
 }
 
-export type PhotoApiConfig = Pick<ServerConfig, "maxUploadMb" | "captionTimeoutMs" | "captionRetryMaxWaitMs">;
+export type PhotoApiConfig = Pick<ServerConfig,
+  "maxUploadMb" | "captionTimeoutMs" | "captionRetryMaxWaitMs" | "captionProviderConfigured">;

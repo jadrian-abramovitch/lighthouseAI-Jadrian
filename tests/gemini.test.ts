@@ -40,7 +40,7 @@ test("alternate Gemini models use their default thinking settings", async () => 
 });
 
 test("Gemini classifies provider errors and requires a configured key", async () => {
-  assert.throws(() => loadConfig({ CAPTION_PROVIDER: "gemini" }), /Set GEMINI_API_KEY/);
+  assert.equal(loadConfig({ CAPTION_PROVIDER: "gemini" }).gemini.apiKey, "");
   for (const [status, headers, body, kind] of [
     [429, {}, {}, "quota"],
     [429, { "Retry-After": "2" }, {}, "busy"],

@@ -3,6 +3,7 @@ import { validTitle, type PhotoUploadLimits, type SavedPhoto } from "./photos.js
 export interface PhotoCollectionResponse {
   photos: SavedPhoto[];
   provider: string;
+  providerConfigured: boolean;
   uploadLimits: PhotoUploadLimits;
 }
 
@@ -48,7 +49,7 @@ export function isSavedPhoto(value: unknown): value is SavedPhoto {
 
 export function isPhotoCollectionResponse(value: unknown): value is PhotoCollectionResponse {
   return isRecord(value) && Array.isArray(value.photos) && value.photos.every(isSavedPhoto) &&
-    typeof value.provider === "string" && isRecord(value.uploadLimits) &&
+    typeof value.provider === "string" && typeof value.providerConfigured === "boolean" && isRecord(value.uploadLimits) &&
     isPositiveInteger(value.uploadLimits.maxUploadMb) && isPositiveInteger(value.uploadLimits.uploadTimeoutMs);
 }
 

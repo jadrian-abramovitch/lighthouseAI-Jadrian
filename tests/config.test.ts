@@ -9,6 +9,12 @@ test("documented settings match the server defaults", () => {
   assert.deepEqual(loadConfig(example), serverDefaults);
 });
 
+test("Gemini can start unconfigured so the app can show setup instructions", () => {
+  const config = loadConfig({ CAPTION_PROVIDER: "gemini" });
+  assert.equal(config.captionProvider, "gemini");
+  assert.equal(config.gemini.apiKey, "");
+});
+
 test("environment overrides are typed and invalid values fail at startup", () => {
   const config = loadConfig({
     PORT: "9000",

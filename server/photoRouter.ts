@@ -34,7 +34,12 @@ export function createPhotoRouter(store: Omit<PhotoRepository, "findUpload" | "s
     // Leave time for the upload and disk write in addition to the caption deadline.
     uploadTimeoutMs: Math.max(60_000, config.captionTimeoutMs + 30_000),
   };
-  router.get<{}, PhotoCollectionResponse>("/", (_req, res) => res.json({ photos: store.list(), provider: providerId, uploadLimits }));
+  router.get<{}, PhotoCollectionResponse>("/", (_req, res) => res.json({
+    photos: store.list(),
+    provider: providerId,
+    providerConfigured: config.captionProviderConfigured,
+    uploadLimits,
+  }));
   router.put("/order", jsonBody("256kb", "photo order"), (req, res) => {
     const body: unknown = req.body;
     if (!isPhotoOrderRequest(body)) {
@@ -61,6 +66,9 @@ export function createPhotoRouter(store: Omit<PhotoRepository, "findUpload" | "s
     res.status(204).end();
   });
   router.post("/", photoBody(config.maxUploadMb), async (req, res) => {
+    if (!config.captionProviderConfigured) {
+      throw new RequestError(503, "Gemini is not configured. Set GEMINI_API_KEY in .env and restart Fieldnote.");
+    }
     const photo = await readPhoto(req.body);
     const uploadKey = req.get("Idempotency-Key");
     if (uploadKey !== undefined && !/^[A-Za-z0-9_-]{1,128}$/.test(uploadKey)) {

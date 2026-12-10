@@ -4,7 +4,14 @@ Fieldnote is a local photo journal built with TypeScript, React, Vite, Express, 
 
 ## Setup and run
 
-Copy `.env.example` to `.env` in the repository root. I will email the reviewer a Gemini API key. Set `CAPTION_PROVIDER=gemini` and add the key as `GEMINI_API_KEY` in `.env` to enable AI captions. The Gemini free tier may use submitted images to improve Google products.
+The reviewer should expect the Gemini API key by email. Copy `.env.example` to `.env` in the repository root, then paste the emailed key after `GEMINI_API_KEY=`. The example already sets `CAPTION_PROVIDER=gemini`. For example, the relevant lines in `.env` should look like this:
+
+```dotenv
+CAPTION_PROVIDER=gemini
+GEMINI_API_KEY=your-gemini-api-key
+```
+
+Replace `your-gemini-api-key` with the key provided to you. Keep the key in `.env` and never commit or share it. If the key is missing, Fieldnote starts with photo uploads disabled and shows setup instructions. Restart the app after changing `.env`. The Gemini free tier may use submitted images to improve Google products.
 
 Run with Docker Compose. If your user cannot access the Docker socket, prefix the command with `sudo`:
 
@@ -23,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. Without a provider key, the app starts in demo mode. Upload one or more JPEG or PNG photos, then select **Describe & save**. The local SQLite database is stored at `data/photos.sqlite` for the Node setup. Docker stores it in its named `photos` volume.
+Open http://127.0.0.1:5173. Upload one or more JPEG or PNG photos, then select **Describe & save**. The local SQLite database is stored at `data/photos.sqlite` for the Node setup. Docker stores it in its named `photos` volume.
 
 To run the production build, use `npm run build` followed by `npm start`. Configuration defaults are documented in [`.env.example`](.env.example).
 

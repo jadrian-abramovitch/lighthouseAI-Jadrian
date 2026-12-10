@@ -20,8 +20,9 @@ async function checkFile(file: File, maxUploadMb: number) {
   }
 }
 
-export function UploadPanel({ provider, maxUploadMb = DEFAULT_MAX_UPLOAD_MB, onSubmit }: {
+export function UploadPanel({ provider, providerConfigured, maxUploadMb = DEFAULT_MAX_UPLOAD_MB, onSubmit }: {
   provider: string;
+  providerConfigured: boolean;
   maxUploadMb?: number;
   onSubmit: (files: SelectedFile[]) => void;
 }) {
@@ -88,9 +89,13 @@ export function UploadPanel({ provider, maxUploadMb = DEFAULT_MAX_UPLOAD_MB, onS
         <h2>Describe your photos</h2>
         <p>Choose or drop one or more photos, then select <strong>Describe &amp; save</strong>. Follow each photo’s progress in your collection.</p>
       </div>}
-      {provider === "demo" && <p className="demo-note">Demo mode uses image dimensions as a sample description.</p>}
+      {!providerConfigured && <div className="setup-warning" role="alert">
+        <strong>Gemini API key needed</strong>
+        <p>Open the project’s <code>.env</code> file, set <code>CAPTION_PROVIDER=gemini</code> and <code>GEMINI_API_KEY=your-key</code>, then restart Fieldnote. Copy <code>.env.example</code> to create the file if needed.</p>
+      </div>}
+      {provider === "demo" && providerConfigured && <p className="demo-note">Demo mode uses image dimensions as a sample description.</p>}
       {provider === "gemini" && <p className="demo-note">Submitted photos are sent to Google Gemini for description.</p>}
-      <button className="generate" disabled={!ready.length || checking || !provider} onClick={submit}>
+      <button className="generate" disabled={!ready.length || checking || !provider || !providerConfigured} onClick={submit}>
         {ready.length > 1 ? `Describe & save ${ready.length} photos` : "Describe & save"} <ArrowUpRight size={17} />
       </button>
     </div>
