@@ -105,6 +105,12 @@ test("upload recovery, collection ordering, and the full-screen viewer", { timeo
 
     await reorder.click();
     await page.getByRole("button", { name: "Move Slate up" }).click();
+    const moveMossDown = page.getByRole("button", { name: "Move Moss down" });
+    await moveMossDown.click();
+    await expectFocus(moveMossDown);
+    const moveMossUp = page.getByRole("button", { name: "Move Moss up" });
+    await moveMossUp.click();
+    await expectFocus(moveMossUp);
     await page.getByRole("button", { name: "Save order" }).click();
     await expectOrder(page, ["Moss", "Slate", "Amber"]);
     await expectFocus(reorder);

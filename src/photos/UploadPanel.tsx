@@ -20,6 +20,15 @@ async function checkFile(file: File, maxUploadMb: number) {
   }
 }
 
+function createUploadKey() {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 export function UploadPanel({ provider, providerConfigured, maxUploadMb = DEFAULT_MAX_UPLOAD_MB, onSubmit }: {
   provider: string;
   providerConfigured: boolean;
@@ -38,7 +47,7 @@ export function UploadPanel({ provider, providerConfigured, maxUploadMb = DEFAUL
   async function addFiles(files: FileList | null) {
     if (!provider || !files?.length) return;
     const added: Item[] = Array.from(files, file => ({
-      file, key: crypto.randomUUID(), status: "checking", message: "Checking format…",
+      file, key: createUploadKey(), status: "checking", message: "Checking format…",
     }));
     setItems(current => [...current, ...added]);
     const checked = await Promise.all(added.map(async item => {

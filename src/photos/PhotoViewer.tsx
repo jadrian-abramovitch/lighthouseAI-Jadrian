@@ -23,14 +23,14 @@ export function PhotoViewer({ viewedPhoto, onClose, onDelete }: Props) {
         <button className="browse" ref={closeButton} onClick={() => dialogRef.current?.close()}><X size={17} />Close</button>
       </div>
       {viewedPhoto && <>
-        <img src={photoImageUrl(viewedPhoto.id)} alt={viewedPhoto.title} />
+        <img src={photoImageUrl(viewedPhoto.id)} alt="" aria-describedby={`photo-caption-${viewedPhoto.id}`} />
         <footer className="viewer-details">
           <div className="viewer-meta">
             <span>Saved <PhotoDate createdAt={viewedPhoto.createdAt} /></span>
             <span>{viewedPhoto.provider === "demo" ? "Demo description" : `Description by ${viewedPhoto.provider}`}</span>
             <DeletePhotoButton photo={viewedPhoto} onDelete={onDelete} />
           </div>
-          <p>{viewedPhoto.caption}</p>
+          <p id={`photo-caption-${viewedPhoto.id}`}>{viewedPhoto.caption}</p>
         </footer>
       </>}
     </dialog>

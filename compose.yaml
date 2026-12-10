@@ -1,6 +1,8 @@
 services:
   app:
     build: .
+    init: true
+    stop_grace_period: 6m
     ports:
       - "127.0.0.1:${PORT:-5173}:5173"
     environment:

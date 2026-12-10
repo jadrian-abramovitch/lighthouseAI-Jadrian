@@ -33,6 +33,7 @@ export function PhotoCollection({ collection, headingRef, onView, onDelete }: Pr
   }
 
   const dragEnabled = photos.length > 1 && !savingOrder && !reordering;
+  const uploading = cards.some(card => !("photo" in card) && card.status !== "failed");
   const drag = usePhotoDrag<HTMLDivElement>(!dragEnabled, movePhoto);
 
   function closeOrderEditor() {
@@ -65,7 +66,7 @@ export function PhotoCollection({ collection, headingRef, onView, onDelete }: Pr
         <div className="collection-actions">
           {provider && <span>{photos.length} saved</span>}
           {photos.length > 1 && !reordering && (
-            <button ref={reorderButton} type="button" className="browse" disabled={savingOrder} onClick={() => {
+            <button ref={reorderButton} type="button" className="browse" disabled={savingOrder || uploading} onClick={() => {
               reorder.reset();
               setReordering(true);
             }}>Reorder</button>
@@ -73,7 +74,7 @@ export function PhotoCollection({ collection, headingRef, onView, onDelete }: Pr
         </div>
       </div>
       {photos.length > 1 && !reordering && <p className="collection-order-hint">
-        {savingOrder ? <span role="status">Saving order…</span> : "Drag photos to reorder your collection."}
+        {savingOrder ? <span role="status">Saving order…</span> : "Drag photos, or use Reorder to change their order."}
       </p>}
       {reorder.error && <p className="error" role="alert">{reorder.error.message}</p>}
       {!reordering && retryable.length > 1 && (

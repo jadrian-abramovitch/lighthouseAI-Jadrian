@@ -53,6 +53,7 @@ AI coding tools were used to draft the plan, implement features, and help review
 ## With more time
 
 - **Move persistence to managed services.** Store image bytes in object storage and keep metadata in managed PostgreSQL. This removes local disk and database files as deployment constraints.
+- **Resize images for inference and display.** Generate a bounded-size image for Gemini to reduce input payload and processing cost, and create smaller gallery thumbnails to improve page load and scrolling performance. Keep the original for full-screen viewing.
 - **Make captioning asynchronous.** Have the API create a durable job record, enqueue its ID in SQS, and return `202 Accepted`. A Lambda worker would fetch the image, call Gemini, and save the caption and job result. The client would poll a job-status endpoint while showing progress. This keeps slow provider calls out of the upload request and lets worker capacity scale independently.
 - **Bound and recover background work.** Make job handling idempotent, set bounded SQS retries and a dead-letter queue, and limit worker concurrency to stay within Gemini quotas.
 - **Prepare for multiple users and operations.** Add authentication, per-user authorization, upload and caption quotas, and metrics for queue age, failures, latency, and provider cost. Use load tests to guide further service boundaries.

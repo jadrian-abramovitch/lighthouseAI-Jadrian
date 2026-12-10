@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import { isPhotoOrderRequest, isPhotoTitleRequest, type PhotoCollectionResponse } from "../shared/photoApi.js";
 import { TITLE_ERROR, validTitle, type PhotoUploadLimits, type SavedPhoto } from "../shared/photos.js";
 import { jsonBody, photoBody } from "./bodyParsers.js";
@@ -11,20 +11,22 @@ import type { UploadPhoto } from "./uploadPhoto.js";
 function parseUploadTitle(encodedTitle?: string) {
   if (encodedTitle === undefined) return undefined;
 
-  let title: string;
   try {
-    title = decodeURIComponent(encodedTitle).trim();
+    const title = decodeURIComponent(encodedTitle).trim();
+    return validTitle(title) ? title : undefined;
   } catch {
-    throw new RequestError(400, TITLE_ERROR);
+    return undefined;
   }
-  if (!validTitle(title)) throw new RequestError(400, TITLE_ERROR);
-  return title;
 }
 
 function parsePhotoId(value: string) {
   const id = Number(value);
   if (!Number.isSafeInteger(id) || id < 1) throw new RequestError(404, "Photo not found.");
   return id;
+}
+
+interface UploadLocals {
+  uploadMetadata: { uploadKey?: string; title?: string };
 }
 
 export function createPhotoRouter(store: Omit<PhotoRepository, "findUpload" | "save">, uploadPhoto: UploadPhoto, providerId: string, config: PhotoApiConfig) {
@@ -65,16 +67,23 @@ export function createPhotoRouter(store: Omit<PhotoRepository, "findUpload" | "s
     store.remove(parsePhotoId(req.params.id));
     res.status(204).end();
   });
-  router.post("/", photoBody(config.maxUploadMb), async (req, res) => {
+  const validateUploadRequest: RequestHandler<{}, SavedPhoto, Buffer, {}, UploadLocals> = (req, res, next) => {
     if (!config.captionProviderConfigured) {
-      throw new RequestError(503, "Gemini is not configured. Set GEMINI_API_KEY in .env and restart Fieldnote.");
+      return next(new RequestError(503, "Gemini is not configured. Set GEMINI_API_KEY in .env and restart Fieldnote."));
     }
-    const photo = await readPhoto(req.body);
     const uploadKey = req.get("Idempotency-Key");
     if (uploadKey !== undefined && !/^[A-Za-z0-9_-]{1,128}$/.test(uploadKey)) {
-      throw new RequestError(400, "Invalid upload key.");
+      return next(new RequestError(400, "Invalid upload key."));
     }
-    const title = parseUploadTitle(req.get("Photo-Title"));
+    res.locals.uploadMetadata = {
+      uploadKey,
+      title: parseUploadTitle(req.get("Photo-Title")),
+    };
+    next();
+  };
+  router.post<{}, SavedPhoto, Buffer, {}, UploadLocals>("/", validateUploadRequest, photoBody(config.maxUploadMb), async (req, res) => {
+    const photo = await readPhoto(req.body);
+    const { uploadKey, title } = res.locals.uploadMetadata;
     const result = await uploadPhoto({ photo, title, uploadKey });
     res.status(result.kind === "created" ? 201 : 200).json(result.photo);
   });

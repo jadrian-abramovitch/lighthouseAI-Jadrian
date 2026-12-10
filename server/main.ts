@@ -25,3 +25,13 @@ const { port, bindHost: host } = config;
 server.listen(port, host, () => {
   console.log(`Fieldnote is listening on ${host}:${port} (caption provider: ${provider.id}).`);
 });
+
+process.once("SIGTERM", () => {
+  console.log("Shutting down Fieldnote.");
+  server.close(error => {
+    if (error) {
+      console.error("Fieldnote shutdown failed:", error);
+      process.exitCode = 1;
+    }
+  });
+});
