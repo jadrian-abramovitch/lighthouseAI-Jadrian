@@ -1,0 +1,38 @@
+{
+  "name": "fieldnote-photo-journal",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "^22.16.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import tsx server/main.ts --dev",
+    "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build",
+    "start": "node --env-file-if-exists=.env dist/server/main.js",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:browser": "npm run build && node --import tsx --test tests/browser/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@tanstack/react-query": "^5.108.7",
+    "drizzle-orm": "1.0.0-rc.6",
+    "express": "^5.1.0",
+    "lucide-react": "^1.89.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.65.2",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.2",
+    "vite": "^8.4.2"
+  }
+}
