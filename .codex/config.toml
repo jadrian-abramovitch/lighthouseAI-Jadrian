@@ -1,0 +1,22 @@
+# 1. Place top-level keys BEFORE any [table] headers
+default_permissions = "workspace-git"
+
+# 2. Define the profile without `extends = ":workspace"`
+[permissions.workspace-git.filesystem]
+":root" = "read"
+":tmpdir" = "write"
+"/tmp" = "write"
+
+[permissions.workspace-git.filesystem.":project_roots"]
+"." = "write"
+".git" = "write"
+".git/**" = "write"
+".agents" = "read"
+".codex" = "read"
+
+[permissions.workspace-git.network]
+enabled = true
+
+# 3. Trust the project path so Codex applies project-level settings
+[projects."/full/path/to/your/repo"]
+trust_level = "trusted"
