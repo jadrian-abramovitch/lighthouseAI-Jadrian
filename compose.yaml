@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${PORT:-5173}:5173"
+    environment:
+      CAPTION_PROVIDER: "${CAPTION_PROVIDER:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-}"
+      GEMINI_MAX_OUTPUT_TOKENS: "${GEMINI_MAX_OUTPUT_TOKENS:-}"
+      CAPTION_TIMEOUT_MS: "${CAPTION_TIMEOUT_MS:-}"
+      CAPTION_RETRY_MAX_WAIT_MS: "${CAPTION_RETRY_MAX_WAIT_MS:-}"
+      MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-}"
+    volumes:
+      - photos:/app/data
+
+volumes:
+  photos:
