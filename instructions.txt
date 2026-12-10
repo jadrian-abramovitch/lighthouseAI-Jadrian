@@ -1,0 +1,9 @@
+Take-Home Exercisld a simple full-stack web application using TypeScript. This exercise is designed to bn 2-3 hours. We won&#39;t be tracking your time strictly, but we&#39;d encourage you to use ites a guide for scoping what you build — we&#39;re not looking for a production-ready system, we&#39;re
+w you used AI tooling during the exercise
+ubmit t you would do differently or build next if you had more timeyour work as a link to a public GitHub repository. Your repository should includng needed to run the application locally, including clear setup instructions.EADME Requirements
+urce a lot of weight on the decisions and tradeoffs section. We&#39;re also interested in how you READMEpproach AI-assisted development — we&#39;re not looking for a specific answer here, but we do should int to understand your process and how you think about the output your tools produce.nclude: Few Notes
+etup and run instructiont you built and the key decisions you madet tradeoffs you considered and why you made the choices you dids
+cript is required. Beyond that, use whatever tools, frameworks, and libraries you&#39;rt comfortable with.
+u are encouraged to use AI coding tools. How you use them is part  f what we&#39;reting.I vision API, use whatever service you prefer. You will need to provide your
+wn API keyere no infrastructure requirements — a local SQLite database, a JSON file, or an or an
+in-memory store are all acceptable persistence approaches.

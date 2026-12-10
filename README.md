@@ -1,0 +1,49 @@
+# Fieldnote
+
+Fieldnote is a local photo journal built with TypeScript, React, Vite, Express, and SQLite. Upload JPEG or PNG photos to get AI-generated captions, then browse, edit, and reorder your saved collection.
+
+## Setup and run
+
+Copy `.env.example` to `.env` in the repository root. I will email the reviewer a Gemini API key. Set `CAPTION_PROVIDER=gemini` and add the key as `GEMINI_API_KEY` in `.env` to enable AI captions. The Gemini free tier may use submitted images to improve Google products.
+
+Run with Docker Compose:
+
+```sh
+docker compose up --build
+```
+
+Or use Node.js 22.16 or newer on the 22.x line, or Node.js 24 or newer:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5173. Without a provider key, the app starts in demo mode. Upload one or more JPEG or PNG photos, then select **Describe & save**. The local SQLite database is stored at `data/photos.sqlite` for the Node setup. Docker stores it in its named `photos` volume.
+
+To run the production build, use `npm run build` followed by `npm start`. Configuration defaults are documented in [`.env.example`](.env.example).
+
+## Decisions and tradeoffs
+
+| Decision | Choice and rationale | Tradeoff |
+| --- | --- | --- |
+| Photo storage | Store each original, verified media type, caption, provider, and timestamp together in SQLite. For a production-grade app, store image objects in S3 and keep their metadata in the database. | Keeping the image and caption in one local row makes this take-home simple to run and avoids managing separate files. A production object store scales image storage independently and requires bucket configuration and access controls. |
+| Database | Use SQLite for portable, serverless setup so reviewers can run the app without provisioning a database. For a production-grade service, consider PostgreSQL for stronger concurrent access and operational tooling. | SQLite suits a single local instance. PostgreSQL adds a service to configure and maintain. |
+| Database access | Use Drizzle ORM and repository functions to keep queries separate from connection setup and HTTP routing. | The ORM has a small learning and dependency cost, while making persistence code easier to inspect and evolve. |
+| Vision provider | Use Gemini 3.5 Flash-Lite behind a provider interface so another vision service can be evaluated without rewriting the upload flow. The three-photo comparison demonstrated the evaluation framework. It was not a representative benchmark. See [vision provider evaluation](vision-provider-evaluation.md). | One configured provider keeps reviewer setup focused. The small evaluation is not enough to establish broad caption quality or reliability. |
+| Styling | Use plain CSS rather than Tailwind CSS because this take-home prioritizes the upload and persistence workflow over rapid UI iteration. | Plain CSS avoids another styling dependency and keeps the app simple. A utility framework could help maintain consistent styling as the interface grows. |
+| Authentication | Omit authentication because the app runs locally for a single reviewer and has no multi-user deployment requirement. | This keeps setup and access simple. A deployed, shared service would need authentication and authorization before storing user photos. |
+| Startup | Support both Docker Compose and direct Node.js setup. Docker gives reviewers a repeatable startup path, while Node lets them inspect and run the stack without Docker. | Maintaining both paths adds setup and verification work. |
+
+## AI tooling
+
+AI coding tools were used to draft the plan, implement features, and help review the code. I reviewed the generated changes, made implementation decisions, and used automated tests and a live provider request to verify behavior. Provider comparisons used a small, fixed photo set and were treated as an evaluation exercise rather than a statistically representative result.
+
+## With more time
+
+- **Tailwind CSS.** Add a utility-based styling system if the UI grows or needs faster, more consistent iteration across screens.
+- **S3 image storage.** Store original images in S3-compatible object storage and keep their object keys and metadata in the database. This would avoid growing database files and support a deployed service.
+- **Authentication and authorization.** Add accounts and access checks before making the journal available to multiple users.
+- **Abuse prevention.** Add rate limits and upload quotas around caption requests, plus request monitoring, so a publicly reachable app cannot use the Gemini credentials without bounds.
+- **Batch captioning.** Caption multiple photos from one upload batch concurrently, with a limit that respects provider rate limits and keeps progress and retries visible per photo.
+- **Gallery thumbnails.** Generate thumbnails for collection cards while keeping original images for full-screen viewing, then repeat the 100-photo load check.
