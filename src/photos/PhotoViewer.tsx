@@ -1,0 +1,38 @@
+import { useRef } from "react";
+import { X } from "lucide-react";
+import type { SavedPhoto } from "../../shared/photos.js";
+import { photoImageUrl } from "./api.js";
+import { DeletePhotoButton } from "./DeletePhotoButton.js";
+import { PhotoDate } from "./PhotoDate.js";
+import { PhotoTitle } from "./PhotoTitle.js";
+import { usePhotoDialog } from "./usePhotoDialog.js";
+
+interface Props {
+  viewedPhoto?: SavedPhoto;
+  onClose: () => void;
+  onDelete: (photo: SavedPhoto) => void;
+}
+
+export function PhotoViewer({ viewedPhoto, onClose, onDelete }: Props) {
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const dialogRef = usePhotoDialog(Boolean(viewedPhoto), closeButton);
+  return (
+    <dialog className="photo-viewer" ref={dialogRef} aria-label={viewedPhoto?.title ?? "Photo viewer"} onClose={onClose}>
+      <div className="viewer-header">
+        {viewedPhoto && <PhotoTitle key={viewedPhoto.id} photo={viewedPhoto} heading="h2" />}
+        <button className="browse" ref={closeButton} onClick={() => dialogRef.current?.close()}><X size={17} />Close</button>
+      </div>
+      {viewedPhoto && <>
+        <img src={photoImageUrl(viewedPhoto.id)} alt={viewedPhoto.title} />
+        <footer className="viewer-details">
+          <div className="viewer-meta">
+            <span>Saved <PhotoDate createdAt={viewedPhoto.createdAt} /></span>
+            <span>{viewedPhoto.provider === "demo" ? "Demo description" : `Description by ${viewedPhoto.provider}`}</span>
+            <DeletePhotoButton photo={viewedPhoto} onDelete={onDelete} />
+          </div>
+          <p>{viewedPhoto.caption}</p>
+        </footer>
+      </>}
+    </dialog>
+  );
+}

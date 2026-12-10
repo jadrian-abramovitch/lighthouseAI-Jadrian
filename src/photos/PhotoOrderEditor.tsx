@@ -1,0 +1,93 @@
+import { samePhotoOrder } from "../../shared/photoApi.js";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
+import type { SavedPhoto } from "../../shared/photos.js";
+import { photoImageUrl } from "./api.js";
+import { useReorderPhotos } from "./queries.js";
+import { movePhotoInOrder } from "./photoOrder.js";
+import { usePhotoDrag } from "./usePhotoDrag.js";
+
+interface Props {
+  photos: SavedPhoto[];
+  onClose: () => void;
+}
+
+export function PhotoOrderEditor({ photos, onClose }: Props) {
+  const [expectedIds] = useState(() => photos.map(photo => photo.id));
+  const [draft, setDraft] = useState(expectedIds);
+  const reorder = useReorderPhotos();
+  const saving = reorder.isPending;
+  const [announcement, setAnnouncement] = useState("");
+  const instructions = useRef<HTMLParagraphElement>(null);
+  const photosById = new Map(photos.map(photo => [photo.id, photo]));
+  const changed = !samePhotoOrder(expectedIds, photos.map(photo => photo.id));
+
+  useEffect(() => {
+    instructions.current?.focus({ preventScroll: true });
+  }, []);
+
+  function move(index: number, destination: number) {
+    if (saving || changed) return;
+    const id = draft[index];
+    const next = movePhotoInOrder(draft, id, draft[destination]);
+    if (!next) return;
+    setDraft(next);
+    setAnnouncement(`${photosById.get(id)?.title} moved to position ${destination + 1} of ${draft.length}.`);
+  }
+
+  const { container, draggedId, dropTarget, startDrag, pointerHandlers } =
+    usePhotoDrag<HTMLOListElement>(saving || changed, (from, to) => move(draft.indexOf(from), draft.indexOf(to)));
+
+  async function save() {
+    if (saving || changed) return;
+    try {
+      await reorder.mutateAsync({ ids: draft, expectedIds });
+      onClose();
+    } catch {
+      // Keep the draft available while the mutation error is shown.
+    }
+  }
+
+  return (
+    <div className="order-editor">
+      <p ref={instructions} tabIndex={-1}>Drag a photo onto another photo’s row, or move it using the arrows. Select <strong>Save order</strong> when you’re done.</p>
+      <p className="sr-only" role="status">{announcement}</p>
+      {changed && <p className="error" role="alert">The collection changed. Cancel and reopen Reorder to use the latest order.</p>}
+      {reorder.error && <p className="error" role="alert">{reorder.error.message}</p>}
+      <ol className="photo-order" ref={container} {...pointerHandlers}>
+        {draft.map((id, index) => {
+          const photo = photosById.get(id);
+          if (!photo) return null;
+          return (
+            <li key={id} data-photo-id={id} data-dragging={draggedId === id || undefined}
+              data-drop-position={dropTarget === id && draggedId !== null && draggedId !== id
+                ? (draft.indexOf(draggedId) < index ? "after" : "before") : undefined}>
+              <div className="photo-order-row">
+                <div className="photo-order-drag-area" onPointerDown={event => startDrag(event, id)}
+                  data-draggable={!saving && !changed}>
+                  <span className="photo-drag-handle" aria-hidden="true"><GripVertical size={18} /></span>
+                  <img src={photoImageUrl(id)} alt="" loading="lazy" draggable={false} />
+                  <span className="photo-order-name">{photo.title}</span>
+                </div>
+                <button type="button" className="photo-action" aria-label={`Move ${photo.title} up`}
+                  aria-disabled={saving || changed || index === 0} onClick={() => move(index, index - 1)}>
+                  <ArrowUp size={18} aria-hidden="true" />
+                </button>
+                <button type="button" className="photo-action" aria-label={`Move ${photo.title} down`}
+                  aria-disabled={saving || changed || index === draft.length - 1} onClick={() => move(index, index + 1)}>
+                  <ArrowDown size={18} aria-hidden="true" />
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="title-actions">
+        <button type="button" className="generate" disabled={saving || changed} onClick={() => void save()}>
+          {saving ? "Saving…" : "Save order"}
+        </button>
+        <button type="button" className="browse" disabled={saving} onClick={onClose}>Cancel</button>
+      </div>
+    </div>
+  );
+}
