@@ -1,5 +1,9 @@
 import type { SavedPhoto } from "../shared/photos.js";
-import { describePhoto, type CaptionImage, type CaptionProvider } from "./caption.js";
+import {
+  describePhoto,
+  type CaptionImage,
+  type CaptionProvider,
+} from "./caption.js";
 import type { PhotoApiConfig } from "./config.js";
 import type { PhotoRepository } from "./repositories/photos.js";
 
@@ -10,10 +14,18 @@ interface UploadInput {
 }
 
 type UploadResult = { kind: "created" | "replayed"; photo: SavedPhoto };
-type UploadFailure = "deleted" | "key-mismatch" | "in-progress" | "caption-failed" | "save-failed";
+type UploadFailure =
+  | "deleted"
+  | "key-mismatch"
+  | "in-progress"
+  | "caption-failed"
+  | "save-failed";
 
 export class UploadError extends Error {
-  constructor(readonly kind: UploadFailure, cause?: unknown) {
+  constructor(
+    readonly kind: UploadFailure,
+    cause?: unknown,
+  ) {
     super(`Photo upload failed (${kind}).`, { cause });
   }
 }
@@ -25,9 +37,14 @@ export function createUploadPhoto(
 ) {
   const activeUploads = new Set<string>();
 
-  return async function uploadPhoto({ photo, uploadKey, title }: UploadInput): Promise<UploadResult> {
+  return async function uploadPhoto({
+    photo,
+    uploadKey,
+    title,
+  }: UploadInput): Promise<UploadResult> {
     if (uploadKey !== undefined) {
       const saved = store.findUpload(uploadKey, photo.bytes);
+
       if (saved) {
         const { matches, deleted, ...entry } = saved;
         if (deleted) throw new UploadError("deleted");
@@ -35,13 +52,17 @@ export function createUploadPhoto(
         return { kind: "replayed", photo: entry };
       }
       if (activeUploads.has(uploadKey)) throw new UploadError("in-progress");
+
       activeUploads.add(uploadKey);
     }
 
     try {
-      const caption = await describePhoto(provider, photo, timing).catch(error => {
-        throw new UploadError("caption-failed", error);
-      });
+      const caption = await describePhoto(provider, photo, timing).catch(
+        (error) => {
+          throw new UploadError("caption-failed", error);
+        },
+      );
+
       try {
         const saved = store.save({
           image: photo.bytes,
@@ -53,6 +74,7 @@ export function createUploadPhoto(
         });
         return { kind: "created", photo: saved };
       } catch (error) {
+        // Captioning succeeded, so translate only persistence failures here.
         throw new UploadError("save-failed", error);
       }
     } finally {

@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 
-export function usePhotoDialog(open: boolean, initialFocus: RefObject<HTMLButtonElement | null>) {
+export function usePhotoDialog(
+  open: boolean,
+  initialFocus: RefObject<HTMLButtonElement | null>,
+) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {

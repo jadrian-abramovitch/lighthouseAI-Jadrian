@@ -1,0 +1,9 @@
+export const ICON_SIZE_SMALL = 14;
+export const ICON_SIZE_LABEL = 15;
+export const ICON_SIZE_STANDARD = 16;
+export const ICON_SIZE_ACTION = 17;
+export const ICON_SIZE_MEDIUM = 18;
+export const ICON_SIZE_LARGE = 23;
+export const ICON_SIZE_ILLUSTRATION = 31;
+export const ICON_STROKE_WIDTH_ILLUSTRATION = 1.4;
+export const PROGRAMMATIC_TAB_INDEX = -1;

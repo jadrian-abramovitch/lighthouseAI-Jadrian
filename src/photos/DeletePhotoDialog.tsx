@@ -28,15 +28,42 @@ export function DeletePhotoDialog({ photo, onClose, onDeleted }: Props) {
   }
 
   return (
-    <dialog className="delete-dialog" ref={dialog} aria-labelledby={headingId} aria-describedby={descriptionId}
-      onClose={onClose} onCancel={event => { if (deletion.isPending) event.preventDefault(); }}>
+    <dialog
+      className="delete-dialog"
+      ref={dialog}
+      aria-labelledby={headingId}
+      aria-describedby={descriptionId}
+      onClose={onClose}
+      onCancel={(event) => {
+        if (deletion.isPending) event.preventDefault();
+      }}
+    >
       <h2 id={headingId}>Delete photo?</h2>
-      <p id={descriptionId}>Permanently remove “{photo.title}” and its caption from this collection?</p>
-      {deletion.error && <p className="error" role="alert">{deletion.error.message}</p>}
+      <p id={descriptionId}>
+        Permanently remove “{photo.title}” and its caption from this collection?
+      </p>
+      {deletion.error && (
+        <p className="error" role="alert">
+          {deletion.error.message}
+        </p>
+      )}
+
       <div className="delete-actions">
-        <button ref={cancelButton} type="button" className="browse" disabled={deletion.isPending}
-          onClick={() => dialog.current?.close()}>Cancel</button>
-        <button type="button" className="browse delete-confirm" disabled={deletion.isPending} onClick={() => void removePhoto()}>
+        <button
+          ref={cancelButton}
+          type="button"
+          className="browse"
+          disabled={deletion.isPending}
+          onClick={() => dialog.current?.close()}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="browse delete-confirm"
+          disabled={deletion.isPending}
+          onClick={() => void removePhoto()}
+        >
           {deletion.isPending ? "Deleting…" : "Delete photo"}
         </button>
       </div>

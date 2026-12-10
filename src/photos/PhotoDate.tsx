@@ -1,4 +1,8 @@
-const dateFormatter = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
+const dateFormatter = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
 
 export function PhotoDate({ createdAt }: { createdAt: string }) {
   const date = new Date(createdAt);

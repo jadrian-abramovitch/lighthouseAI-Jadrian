@@ -10,7 +10,7 @@ The brief requires TypeScript, a frontend, a backend API, a real vision API call
 
 ## Decision log
 
-This table records the original design discussion. The README tracks implemented decisions and tradeoffs, including the [upload retry policy](README.md#upload-retries-and-error-handling).
+This table records the original design discussion. The current implementation handles upload retries in `server/caption.ts` and `server/uploadPhoto.ts`, with coverage in `tests/photos.test.ts`. The README describes the current architecture and tradeoffs.
 
 | Decision | Choice or proposal | Rationale and tradeoff |
 | --- | --- | --- |

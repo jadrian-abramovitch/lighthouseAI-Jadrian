@@ -25,7 +25,11 @@ interface ServerOptions {
 }
 
 export async function serve({
-  provider = selectProvider({ ...serverDefaults, captionProvider: "demo", captionProviderConfigured: true }),
+  provider = selectProvider({
+    ...serverDefaults,
+    captionProvider: "demo",
+    captionProviderConfigured: true,
+  }),
   store = openPhotoStore(":memory:"),
   captionTimeoutMs = serverDefaults.captionTimeoutMs,
   serveFrontend = false,
@@ -33,8 +37,10 @@ export async function serve({
   const app = createApp(store, provider, {
     ...serverDefaults,
     captionTimeoutMs,
-    captionProviderConfigured: provider.id !== "gemini" || Boolean(serverDefaults.gemini.apiKey),
+    captionProviderConfigured:
+      provider.id !== "gemini" || Boolean(serverDefaults.gemini.apiKey),
   });
+
   if (serveFrontend) app.use(express.static("dist/client"));
 
   const server = app.listen(0, "127.0.0.1");
@@ -45,20 +51,22 @@ export async function serve({
     throw error;
   }
 
+  // Keep the test API's origin and collection endpoint together.
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const url = `${origin}/api/photos`;
   let closing: Promise<void> | undefined;
   return {
     origin,
     url,
-    upload: (bytes: Uint8Array, key?: string) => fetch(url, {
-      method: "POST",
-      headers: key ? { "Idempotency-Key": key } : undefined,
-      body: new Uint8Array(bytes),
-    }),
+    upload: (bytes: Uint8Array, key?: string) =>
+      fetch(url, {
+        method: "POST",
+        headers: key ? { "Idempotency-Key": key } : undefined,
+        body: new Uint8Array(bytes),
+      }),
     close() {
       closing ??= new Promise<void>((resolve, reject) => {
-        server.close(error => error ? reject(error) : resolve());
+        server.close((error) => (error ? reject(error) : resolve()));
         server.closeAllConnections();
       }).finally(() => store.close());
       return closing;

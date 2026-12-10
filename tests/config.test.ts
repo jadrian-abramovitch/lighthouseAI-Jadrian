@@ -5,7 +5,9 @@ import { parseEnv } from "node:util";
 import { loadConfig, serverDefaults } from "../server/config.js";
 
 test("documented settings match the server defaults", () => {
-  const example = parseEnv(readFileSync(new URL("../.env.example", import.meta.url), "utf8"));
+  const example = parseEnv(
+    readFileSync(new URL("../.env.example", import.meta.url), "utf8"),
+  );
   assert.deepEqual(loadConfig(example), serverDefaults);
 });
 
@@ -26,12 +28,22 @@ test("environment overrides are typed and invalid values fail at startup", () =>
     GEMINI_MODEL: "custom-model",
     GEMINI_MAX_OUTPUT_TOKENS: "1024",
   });
+
   assert.equal(config.port, 9000);
   assert.equal(config.captionTimeoutMs, 75_000);
   assert.equal(config.captionRetryMaxWaitMs, 0);
   assert.equal(config.maxUploadMb, 2);
-  assert.deepEqual(config.gemini, { apiKey: "test-key", model: "custom-model", maxOutputTokens: 1024 });
-  for (const [name, value] of [["PORT", "0"], ["CAPTION_TIMEOUT_MS", "-1"], ["MAX_UPLOAD_MB", "13"]]) {
+  assert.deepEqual(config.gemini, {
+    apiKey: "test-key",
+    model: "custom-model",
+    maxOutputTokens: 1024,
+  });
+
+  for (const [name, value] of [
+    ["PORT", "0"],
+    ["CAPTION_TIMEOUT_MS", "-1"],
+    ["MAX_UPLOAD_MB", "13"],
+  ]) {
     assert.throws(() => loadConfig({ [name]: value }), new RegExp(name));
   }
 });

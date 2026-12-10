@@ -10,6 +10,13 @@ const demo: CaptionProvider = {
   },
 };
 
-export function selectProvider(config: Pick<ServerConfig, "captionProvider" | "captionProviderConfigured" | "gemini"> = serverDefaults): CaptionProvider {
-  return config.captionProvider === "gemini" ? createGeminiProvider(config.gemini) : demo;
+export function selectProvider(
+  config: Pick<
+    ServerConfig,
+    "captionProvider" | "captionProviderConfigured" | "gemini"
+  > = serverDefaults,
+): CaptionProvider {
+  return config.captionProvider === "gemini"
+    ? createGeminiProvider(config.gemini)
+    : demo;
 }
